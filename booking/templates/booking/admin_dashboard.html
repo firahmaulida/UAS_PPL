@@ -1,0 +1,378 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard — FlexSpace</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--sage:#3d6b5e;--sage-lt:#5a8f7f;--sage-dk:#2a4a40;--gold:#c9a96e;--charcoal:#1e2a26;--cream:#f7f3ee;--warm:#e8e0d5;--muted:#6b7c76;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:#f0f2f5;display:flex;min-height:100vh;}
+
+    .sidebar{width:260px;flex-shrink:0;background:var(--charcoal);min-height:100vh;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;border-right:1px solid rgba(201,169,110,.15);z-index:100;}
+    .sidebar-brand{padding:1.8rem 1.5rem 1.5rem;border-bottom:1px solid rgba(255,255,255,.07);}
+    .logo{font-family:'Playfair Display',serif;font-size:1.4rem;letter-spacing:3px;color:var(--cream);}
+    .logo span{color:var(--gold);}
+    .badge-admin{display:inline-block;background:rgba(201,169,110,.15);color:var(--gold);font-size:.6rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:.2rem .6rem;border-radius:50px;border:1px solid rgba(201,169,110,.25);margin-top:.4rem;}
+    .sidebar-nav{padding:1.5rem 0;flex:1;}
+    .nav-label{font-size:.6rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.25);padding:0 1.5rem .75rem;}
+    .sidebar-link{display:flex;align-items:center;gap:.85rem;padding:.8rem 1.5rem;color:rgba(247,243,238,.6);font-size:.875rem;text-decoration:none;transition:all .2s;border-left:3px solid transparent;margin-bottom:.1rem;}
+    .sidebar-link i{width:18px;text-align:center;font-size:.95rem;}
+    .sidebar-link:hover{color:var(--cream);background:rgba(255,255,255,.05);}
+    .sidebar-link.active{color:var(--gold);background:rgba(201,169,110,.08);border-left-color:var(--gold);}
+    .badge-count{margin-left:auto;background:var(--gold);color:var(--charcoal);font-size:.65rem;font-weight:700;padding:.15rem .55rem;border-radius:50px;}
+    .sidebar-footer{padding:1.2rem 1.5rem;border-top:1px solid rgba(255,255,255,.07);}
+    .admin-avatar{width:36px;height:36px;background:linear-gradient(135deg,var(--sage),var(--sage-lt));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;color:#fff;font-weight:700;}
+    .admin-name{font-size:.82rem;color:var(--cream);font-weight:500;}
+    .admin-role{font-size:.7rem;color:rgba(247,243,238,.4);}
+    .btn-logout{margin-left:auto;color:rgba(247,243,238,.4);font-size:.9rem;cursor:pointer;transition:color .2s;background:none;border:none;padding:0;}
+    .btn-logout:hover{color:#ef4444;}
+
+    .main-content{margin-left:260px;flex:1;display:flex;flex-direction:column;}
+    .topbar{background:#fff;padding:1.1rem 2rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e5e7eb;position:sticky;top:0;z-index:50;}
+    .topbar h5{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--charcoal);margin:0;}
+    .date-badge{font-size:.78rem;color:var(--muted);background:#f3f4f6;padding:.4rem .9rem;border-radius:50px;}
+    .page-body{padding:2rem;}
+
+    .stat-card{background:#fff;border-radius:16px;padding:1.5rem;border:1px solid #e5e7eb;display:flex;align-items:center;gap:1.2rem;transition:all .25s;}
+    .stat-card:hover{box-shadow:0 8px 30px rgba(0,0,0,.07);transform:translateY(-2px);}
+    .stat-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+    .stat-icon.pending{background:rgba(234,179,8,.12);color:#ca8a04;}
+    .stat-icon.confirm{background:rgba(34,197,94,.12);color:#16a34a;}
+    .stat-icon.cancel{background:rgba(239,68,68,.12);color:#dc2626;}
+    .stat-icon.total{background:rgba(61,107,94,.12);color:var(--sage);}
+    .stat-label{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:.2rem;}
+    .stat-value{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--charcoal);line-height:1;}
+
+    .table-card{background:#fff;border-radius:16px;border:1px solid #e5e7eb;overflow:hidden;}
+    .table-card-header{padding:1.3rem 1.8rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f3f4f6;flex-wrap:wrap;gap:.75rem;}
+    .table-card-header h6{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--charcoal);margin:0;}
+    .filter-pills{display:flex;gap:.4rem;flex-wrap:wrap;}
+    .filter-pill{padding:.35rem .9rem;border-radius:50px;font-size:.72rem;font-weight:600;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;transition:all .2s;text-decoration:none;border:1.5px solid #e5e7eb;color:var(--muted);background:#fff;}
+    .filter-pill:hover{border-color:var(--sage);color:var(--sage);}
+    .filter-pill.active{background:var(--sage);color:#fff;border-color:var(--sage);}
+    .filter-pill.pending-pill.active{background:#ca8a04;border-color:#ca8a04;}
+    .filter-pill.confirm-pill.active{background:#16a34a;border-color:#16a34a;}
+    .filter-pill.cancel-pill.active{background:#dc2626;border-color:#dc2626;}
+
+    .booking-table{width:100%;border-collapse:collapse;}
+    .booking-table th{padding:.8rem 1.5rem;text-align:left;font-size:.68rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);background:#f9fafb;border-bottom:1px solid #f3f4f6;}
+    .booking-table td{padding:1rem 1.5rem;font-size:.88rem;color:var(--charcoal);border-bottom:1px solid #f9fafb;vertical-align:middle;}
+    .booking-table tr:last-child td{border-bottom:none;}
+    .booking-table tr:hover td{background:#fafbfc;}
+
+    .user-cell{display:flex;align-items:center;gap:.75rem;}
+    .user-initial{width:34px;height:34px;background:linear-gradient(135deg,var(--sage),var(--sage-lt));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#fff;flex-shrink:0;}
+    .user-name{font-weight:600;}
+    .user-phone{font-size:.75rem;color:var(--muted);}
+
+    .status-badge{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .9rem;border-radius:50px;font-size:.7rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+    .status-badge .dot{width:6px;height:6px;border-radius:50%;}
+    .status-badge.pending{background:rgba(234,179,8,.12);color:#b45309;border:1px solid rgba(234,179,8,.3);}
+    .status-badge.pending .dot{background:#ca8a04;}
+    .status-badge.confirmed{background:rgba(34,197,94,.12);color:#15803d;border:1px solid rgba(34,197,94,.3);}
+    .status-badge.confirmed .dot{background:#16a34a;}
+    .status-badge.cancelled{background:rgba(239,68,68,.12);color:#b91c1c;border:1px solid rgba(239,68,68,.3);}
+    .status-badge.cancelled .dot{background:#dc2626;}
+
+    .room-chip{background:rgba(61,107,94,.08);color:var(--sage-dk);padding:.2rem .65rem;border-radius:6px;font-size:.78rem;font-weight:600;}
+    .price-chip{background:rgba(201,169,110,.1);color:#92691e;padding:.2rem .65rem;border-radius:6px;font-size:.78rem;font-weight:700;}
+
+    .action-wrap{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;}
+    .btn-aksi{display:inline-flex;align-items:center;gap:.3rem;padding:.4rem .9rem;border-radius:8px;border:none;font-size:.72rem;font-weight:700;cursor:pointer;transition:all .2s;text-transform:uppercase;font-family:'DM Sans',sans-serif;}
+    .btn-terima{background:rgba(34,197,94,.12);color:#15803d;}
+    .btn-terima:hover{background:#16a34a;color:#fff;transform:translateY(-1px);}
+    .btn-tolak{background:rgba(239,68,68,.12);color:#b91c1c;}
+    .btn-tolak:hover{background:#dc2626;color:#fff;transform:translateY(-1px);}
+    .btn-batal{background:rgba(239,68,68,.08);color:#b91c1c;border:1px solid rgba(239,68,68,.2);}
+    .btn-batal:hover{background:#dc2626;color:#fff;}
+    .btn-detail{display:inline-flex;align-items:center;gap:.3rem;padding:.4rem .9rem;border-radius:8px;background:rgba(61,107,94,.1);color:var(--sage);font-size:.72rem;font-weight:700;border:none;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;}
+    .btn-detail:hover{background:var(--sage);color:#fff;}
+
+    .empty-table{text-align:center;padding:4rem 2rem;}
+    .empty-table i{font-size:2.5rem;color:var(--warm);margin-bottom:1rem;display:block;}
+    .empty-table p{color:var(--muted);font-size:.88rem;}
+
+    /* MODAL */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(30,42,38,.65);backdrop-filter:blur(6px);z-index:9999;align-items:center;justify-content:center;padding:1rem;}
+    .modal-overlay.open{display:flex;}
+    .modal-box{background:#fff;border-radius:24px;width:100%;max-width:440px;overflow:hidden;animation:popIn .3s ease;box-shadow:0 30px 80px rgba(30,42,38,.25);}
+    @keyframes popIn{from{transform:scale(.92) translateY(20px);opacity:0;}to{transform:scale(1) translateY(0);opacity:1;}}
+
+    /* Konfirmasi modal */
+    .confirm-header{padding:2rem 2rem 1.5rem;text-align:center;border-bottom:1px solid #f3f4f6;}
+    .confirm-icon-wrap{width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto 1rem;}
+    .confirm-icon-wrap.green{background:rgba(34,197,94,.12);color:#16a34a;}
+    .confirm-icon-wrap.red{background:rgba(239,68,68,.12);color:#dc2626;}
+    .confirm-header h4{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--charcoal);margin-bottom:.4rem;}
+    .confirm-header p{color:var(--muted);font-size:.85rem;line-height:1.6;margin:0;}
+    .confirm-detail{background:#f9fafb;margin:1.5rem 2rem 0;border-radius:12px;padding:1.2rem;border:1px solid #f3f4f6;}
+    .cd-row{display:flex;justify-content:space-between;font-size:.82rem;padding:.35rem 0;border-bottom:1px solid #f0f0f0;color:var(--charcoal);}
+    .cd-row:last-child{border-bottom:none;}
+    .cd-label{color:var(--muted);}
+    .cd-val{font-weight:600;}
+    .cd-val.total-val{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--sage);font-weight:900;}
+    .modal-footer-btns{display:flex;gap:.75rem;padding:1.5rem 2rem;}
+    .btn-modal-cancel{flex:1;padding:.85rem;border-radius:10px;background:var(--cream);border:1.5px solid var(--warm);color:var(--charcoal);font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer;transition:all .2s;}
+    .btn-modal-cancel:hover{border-color:var(--muted);}
+    .btn-modal-confirm{flex:2;padding:.85rem;border-radius:10px;border:none;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer;transition:all .2s;color:#fff;display:flex;align-items:center;justify-content:center;gap:.4rem;}
+    .btn-modal-confirm.green{background:#16a34a;}
+    .btn-modal-confirm.green:hover{background:#15803d;}
+    .btn-modal-confirm.red{background:#dc2626;}
+    .btn-modal-confirm.red:hover{background:#b91c1c;}
+
+    /* Detail modal */
+    .detail-header{background:linear-gradient(135deg,var(--charcoal),var(--sage-dk));padding:1.8rem 2rem;}
+    .detail-tag{font-size:.65rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem;}
+    .detail-header h4{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--cream);margin:0;}
+    .detail-body{padding:1.8rem 2rem;}
+    .detail-row{display:flex;justify-content:space-between;align-items:flex-start;padding:.75rem 0;border-bottom:1px solid #f3f4f6;font-size:.88rem;}
+    .detail-row:last-child{border-bottom:none;}
+    .dl{color:var(--muted);font-size:.78rem;}
+    .dr{color:var(--charcoal);font-weight:600;text-align:right;}
+    .total-box{background:linear-gradient(135deg,var(--sage-dk),var(--sage));border-radius:14px;padding:1.3rem 1.5rem;margin-top:1.5rem;display:flex;align-items:center;justify-content:space-between;}
+    .tl{font-size:.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(247,243,238,.6);margin-bottom:.25rem;}
+    .tv{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:var(--gold);}
+    .ti{width:48px;height:48px;background:rgba(255,255,255,.1);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:var(--gold);}
+    .modal-close-btn{display:block;width:calc(100% - 4rem);margin:0 2rem 2rem;padding:.9rem;border-radius:10px;border:1.5px solid var(--warm);background:#fff;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:700;color:var(--charcoal);cursor:pointer;transition:all .2s;text-align:center;}
+    .modal-close-btn:hover{border-color:var(--sage);color:var(--sage);}
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo">FLEX<span>SPACE</span></div>
+    <div class="badge-admin">Admin Panel</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Menu Utama</div>
+    <a href="{% url 'admin_dashboard' %}" class="sidebar-link active">
+      <i class="fas fa-chart-pie"></i> Dashboard
+      {% if pending_count > 0 %}<span class="badge-count">{{ pending_count }}</span>{% endif %}
+    </a>
+    <a href="{% url 'room_list' %}" class="sidebar-link" target="_blank"><i class="fas fa-door-open"></i> Lihat Katalog</a>
+    <a href="/" class="sidebar-link" target="_blank"><i class="fas fa-globe"></i> Lihat Landing Page</a>
+    <div class="nav-label" style="margin-top:1.5rem;">Django Admin</div>
+    <a href="/admin/" class="sidebar-link"><i class="fas fa-cog"></i> Admin Bawaan Django</a>
+    <a href="/admin/booking/room/" class="sidebar-link"><i class="fas fa-plus-circle"></i> Tambah / Edit Ruangan</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div style="display:flex;align-items:center;gap:.75rem;">
+      <div class="admin-avatar">F</div>
+      <div><div class="admin-name">Firah</div><div class="admin-role">Administrator</div></div>
+      <a href="/admin/logout/" class="btn-logout" title="Logout"><i class="fas fa-right-from-bracket"></i></a>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main-content">
+  <div class="topbar">
+    <h5><i class="fas fa-chart-pie" style="color:var(--sage);margin-right:.5rem;font-size:.95rem;"></i> Dashboard Booking</h5>
+    <span class="date-badge"><i class="fas fa-calendar-day" style="margin-right:.4rem;"></i> FlexSpace Admin</span>
+  </div>
+  <div class="page-body">
+
+    <!-- Stat Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-xl-3">
+        <div class="stat-card"><div class="stat-icon total"><i class="fas fa-calendar-check"></i></div><div><div class="stat-label">Total Booking</div><div class="stat-value">{{ total_count }}</div></div></div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="stat-card"><div class="stat-icon pending"><i class="fas fa-hourglass-half"></i></div><div><div class="stat-label">Pending</div><div class="stat-value">{{ pending_count }}</div></div></div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="stat-card"><div class="stat-icon confirm"><i class="fas fa-circle-check"></i></div><div><div class="stat-label">Confirmed</div><div class="stat-value">{{ confirmed_count }}</div></div></div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="stat-card"><div class="stat-icon cancel"><i class="fas fa-circle-xmark"></i></div><div><div class="stat-label">Cancelled</div><div class="stat-value">{{ cancelled_count }}</div></div></div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+      <div class="table-card-header">
+        <h6><i class="fas fa-list" style="color:var(--sage);margin-right:.5rem;font-size:.9rem;"></i> Daftar Pemesanan</h6>
+        <div class="filter-pills">
+          <a href="{% url 'admin_dashboard' %}" class="filter-pill {% if not current_filter %}active{% endif %}">Semua</a>
+          <a href="?status=PENDING"   class="filter-pill pending-pill {% if current_filter == 'PENDING' %}active{% endif %}">Pending</a>
+          <a href="?status=CONFIRMED" class="filter-pill confirm-pill {% if current_filter == 'CONFIRMED' %}active{% endif %}">Confirmed</a>
+          <a href="?status=CANCELLED" class="filter-pill cancel-pill  {% if current_filter == 'CANCELLED' %}active{% endif %}">Cancelled</a>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="booking-table">
+          <thead>
+            <tr>
+              <th>Pemesan</th><th>Ruangan</th><th>Tanggal</th><th>Jam</th><th>Total</th><th>Status</th><th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in bookings %}
+            <tr>
+              <td>
+                <div class="user-cell">
+                  <div class="user-initial">{{ b.user_name|slice:":1"|upper }}</div>
+                  <div>
+                    <div class="user-name">{{ b.user_name }}</div>
+                    <div class="user-phone"><i class="fas fa-phone" style="font-size:.65rem;margin-right:.3rem;"></i>{{ b.user_phone }}</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="room-chip">{{ b.room.name }}</span></td>
+              <td style="font-size:.85rem;">{{ b.date }}</td>
+              <td style="font-size:.82rem;color:var(--muted);"><i class="fas fa-clock" style="font-size:.75rem;margin-right:.3rem;"></i>{{ b.start_time|time:"H:i" }} – {{ b.end_time|time:"H:i" }}</td>
+              <td><span class="price-chip">Rp {{ b.total_price }}</span></td>
+              <td>
+                {% if b.status == 'PENDING' %}<span class="status-badge pending"><span class="dot"></span> Pending</span>
+                {% elif b.status == 'CONFIRMED' %}<span class="status-badge confirmed"><span class="dot"></span> Confirmed</span>
+                {% else %}<span class="status-badge cancelled"><span class="dot"></span> Cancelled</span>{% endif %}
+              </td>
+              <td>
+                <div class="action-wrap">
+                  {% if b.status == 'PENDING' %}
+                    <button class="btn-aksi btn-terima" onclick="bukaKonfirmasi({{ b.id }},'terima','{{ b.user_name|escapejs }}','{{ b.room.name|escapejs }}','{{ b.date }}','{{ b.start_time|time:"H:i" }}','{{ b.end_time|time:"H:i" }}','{{ b.total_price }}')">
+                      <i class="fas fa-check"></i> Terima
+                    </button>
+                    <button class="btn-aksi btn-tolak" onclick="bukaKonfirmasi({{ b.id }},'tolak','{{ b.user_name|escapejs }}','{{ b.room.name|escapejs }}','{{ b.date }}','{{ b.start_time|time:"H:i" }}','{{ b.end_time|time:"H:i" }}','{{ b.total_price }}')">
+                      <i class="fas fa-times"></i> Tolak
+                    </button>
+                  {% elif b.status == 'CONFIRMED' %}
+                    <button class="btn-detail" onclick="bukaDetail('{{ b.user_name|escapejs }}','{{ b.room.name|escapejs }}','{{ b.date }}','{{ b.start_time|time:"H:i" }}','{{ b.end_time|time:"H:i" }}','{{ b.total_price }}','{{ b.room.price_per_hour }}')">
+                      <i class="fas fa-receipt"></i> Detail
+                    </button>
+                    <button class="btn-aksi btn-batal" onclick="bukaKonfirmasi({{ b.id }},'tolak','{{ b.user_name|escapejs }}','{{ b.room.name|escapejs }}','{{ b.date }}','{{ b.start_time|time:"H:i" }}','{{ b.end_time|time:"H:i" }}','{{ b.total_price }}')">
+                      <i class="fas fa-ban"></i> Batalkan
+                    </button>
+                  {% else %}
+                    <span style="font-size:.75rem;color:var(--muted);">—</span>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7"><div class="empty-table"><i class="fas fa-inbox"></i><p>Belum ada data booking untuk filter ini.</p></div></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL KONFIRMASI TERIMA/TOLAK -->
+<div class="modal-overlay" id="modalKonfirmasi" onclick="tutupModal('modalKonfirmasi',event)">
+  <div class="modal-box">
+    <div class="confirm-header">
+      <div class="confirm-icon-wrap" id="konfirmasiIcon"><i id="konfirmasiIconI" class="fas fa-check"></i></div>
+      <h4 id="konfirmasiJudul">Terima Booking?</h4>
+      <p id="konfirmasiSubjudul"></p>
+    </div>
+    <div class="confirm-detail">
+      <div class="cd-row"><span class="cd-label">Pemesan</span><span class="cd-val" id="kNama">—</span></div>
+      <div class="cd-row"><span class="cd-label">Ruangan</span><span class="cd-val" id="kRuang">—</span></div>
+      <div class="cd-row"><span class="cd-label">Tanggal</span><span class="cd-val" id="kTgl">—</span></div>
+      <div class="cd-row"><span class="cd-label">Jam</span><span class="cd-val" id="kJam">—</span></div>
+      <div class="cd-row"><span class="cd-label">Total Harga</span><span class="cd-val total-val" id="kTotal">—</span></div>
+    </div>
+    <div class="modal-footer-btns">
+      <button class="btn-modal-cancel" onclick="tutupModal('modalKonfirmasi',null,true)">Batal</button>
+      <form id="formKonfirmasi" method="POST" action="" style="flex:2;display:flex;">
+        {% csrf_token %}
+        <input type="hidden" name="status" id="inputStatus" value="">
+        <button type="submit" class="btn-modal-confirm" id="btnKonfirmasiSubmit" style="width:100%;">
+          <i id="btnKonfirmasiIcon" class="fas fa-check"></i>
+          <span id="btnKonfirmasiLabel">Terima</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DETAIL HARGA -->
+<div class="modal-overlay" id="modalDetail" onclick="tutupModal('modalDetail',event)">
+  <div class="modal-box">
+    <div class="detail-header">
+      <div class="detail-tag">✦ Detail Booking</div>
+      <h4 id="detailRuang">—</h4>
+    </div>
+    <div class="detail-body">
+      <div class="detail-row"><span class="dl">Pemesan</span><span class="dr" id="detailNama">—</span></div>
+      <div class="detail-row"><span class="dl">Tanggal</span><span class="dr" id="detailTgl">—</span></div>
+      <div class="detail-row"><span class="dl">Jam</span><span class="dr" id="detailJam">—</span></div>
+      <div class="detail-row"><span class="dl">Durasi</span><span class="dr" id="detailDurasi">—</span></div>
+      <div class="detail-row"><span class="dl">Harga per Jam</span><span class="dr" id="detailHargaJam">—</span></div>
+      <div class="total-box">
+        <div><div class="tl">Total Pembayaran</div><div class="tv" id="detailTotal">Rp 0</div></div>
+        <div class="ti"><i class="fas fa-receipt"></i></div>
+      </div>
+    </div>
+    <button class="modal-close-btn" onclick="tutupModal('modalDetail',null,true)"><i class="fas fa-times"></i> Tutup</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function formatRp(n){ return 'Rp '+parseFloat(n).toLocaleString('id-ID'); }
+function hitungDur(s,e){
+  const [sh,sm]=s.split(':').map(Number),[eh,em]=e.split(':').map(Number);
+  const j=((eh*60+em)-(sh*60+sm))/60;
+  return j%1===0?j+' jam':j.toFixed(1)+' jam';
+}
+
+function bukaKonfirmasi(id,aksi,nama,ruang,tgl,start,end,total){
+  const isTerima = aksi==='terima';
+  document.getElementById('kNama').textContent  = nama;
+  document.getElementById('kRuang').textContent = ruang;
+  document.getElementById('kTgl').textContent   = tgl;
+  document.getElementById('kJam').textContent   = start+' – '+end+' WIB';
+  document.getElementById('kTotal').textContent = formatRp(total);
+  document.getElementById('konfirmasiIcon').className = 'confirm-icon-wrap '+(isTerima?'green':'red');
+  document.getElementById('konfirmasiIconI').className = isTerima?'fas fa-check':'fas fa-times';
+  document.getElementById('konfirmasiJudul').textContent = isTerima?'Terima Booking Ini?':'Tolak / Batalkan Booking Ini?';
+  document.getElementById('konfirmasiSubjudul').textContent = isTerima
+    ? 'Pemesanan akan dikonfirmasi dan user mendapat status CONFIRMED.'
+    : 'Pemesanan akan dibatalkan dan slot waktu dibebaskan kembali.';
+  const btn = document.getElementById('btnKonfirmasiSubmit');
+  btn.className = 'btn-modal-confirm '+(isTerima?'green':'red');
+  document.getElementById('btnKonfirmasiIcon').className = isTerima?'fas fa-check':'fas fa-times';
+  document.getElementById('btnKonfirmasiLabel').textContent = isTerima?'Ya, Terima':'Ya, Tolak';
+  document.getElementById('inputStatus').value = isTerima?'CONFIRMED':'CANCELLED';
+  document.getElementById('formKonfirmasi').action = '/dashboard/update/'+id+'/';
+  document.getElementById('modalKonfirmasi').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function bukaDetail(nama,ruang,tgl,start,end,total,hargaJam){
+  document.getElementById('detailRuang').textContent   = ruang;
+  document.getElementById('detailNama').textContent    = nama;
+  document.getElementById('detailTgl').textContent     = tgl;
+  document.getElementById('detailJam').textContent     = start+' – '+end+' WIB';
+  document.getElementById('detailDurasi').textContent  = hitungDur(start,end);
+  document.getElementById('detailHargaJam').textContent= formatRp(hargaJam);
+  document.getElementById('detailTotal').textContent   = formatRp(total);
+  document.getElementById('modalDetail').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function tutupModal(id,e,force){
+  if(force||(e&&e.target===document.getElementById(id))){
+    document.getElementById(id).classList.remove('open');
+    document.body.style.overflow='';
+  }
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open'));
+    document.body.style.overflow='';
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+{% extends 'booking/base.html' %}
+{% block content %}
+<style>
+  :root{--sage:#3d6b5e;--sage-lt:#5a8f7f;--sage-dk:#2a4a40;--gold:#c9a96e;--charcoal:#1e2a26;--cream:#f7f3ee;--warm:#e8e0d5;--muted:#6b7c76;}
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);}
+
+  .book-header{background:var(--charcoal);padding:4rem 0 3.5rem;position:relative;overflow:hidden;}
+  .book-header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 85% 50%,rgba(61,107,94,.3) 0%,transparent 60%);}
+  .eyebrow{font-size:.7rem;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:var(--gold);border:1px solid rgba(201,169,110,.35);padding:.3rem .9rem;border-radius:50px;display:inline-block;margin-bottom:1rem;}
+  .book-header h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:900;color:var(--cream);margin-bottom:.5rem;position:relative;}
+  .book-header p{color:rgba(247,243,238,.6);font-size:.9rem;position:relative;}
+
+  .room-info-card{background:var(--sage-dk);border-radius:20px;padding:2rem;position:sticky;top:100px;border:1px solid rgba(255,255,255,.08);}
+  .room-tag{font-size:.65rem;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem;}
+  .room-info-card h3{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--cream);margin-bottom:1.2rem;}
+  .room-detail-item{display:flex;align-items:center;gap:.7rem;padding:.75rem 0;border-bottom:1px solid rgba(255,255,255,.07);}
+  .room-detail-item:last-child{border-bottom:none;}
+  .icon-wrap{width:36px;height:36px;background:rgba(201,169,110,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .icon-wrap i{color:var(--gold);font-size:.9rem;}
+  .detail-label{font-size:.68rem;color:rgba(247,243,238,.45);text-transform:uppercase;letter-spacing:1px;}
+  .detail-value{font-size:.9rem;color:var(--cream);font-weight:500;}
+  .room-img-preview{width:100%;height:160px;object-fit:cover;border-radius:12px;margin-bottom:1.2rem;}
+  .room-img-placeholder{width:100%;height:160px;background:linear-gradient(135deg,var(--sage),var(--sage-lt));border-radius:12px;margin-bottom:1.2rem;display:flex;align-items:center;justify-content:center;}
+  .room-img-placeholder i{font-size:2.5rem;color:rgba(247,243,238,.3);}
+
+  .price-estimate-box{background:rgba(201,169,110,.12);border:1px solid rgba(201,169,110,.25);border-radius:12px;padding:1rem 1.2rem;margin-top:1.2rem;display:none;}
+  .pe-label{font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:.4rem;}
+  .pe-value{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--gold);}
+  .pe-detail{font-size:.75rem;color:rgba(247,243,238,.5);margin-top:.2rem;}
+
+  .form-card{background:#fff;border-radius:20px;padding:2.5rem;border:1px solid var(--warm);}
+  .form-card h4{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--charcoal);margin-bottom:.3rem;}
+  .form-sub{color:var(--muted);font-size:.85rem;margin-bottom:2rem;}
+  .form-section-label{font-size:.65rem;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--sage);margin-bottom:1rem;margin-top:1.5rem;display:flex;align-items:center;gap:.5rem;}
+  .form-section-label::after{content:'';flex:1;height:1px;background:var(--warm);}
+  .form-group{margin-bottom:1.2rem;}
+  .form-label{font-size:.75rem;font-weight:600;color:var(--charcoal);margin-bottom:.4rem;display:block;letter-spacing:.3px;}
+  .form-label span{color:var(--sage);}
+  .form-control-custom{width:100%;padding:.85rem 1rem;border:1.5px solid var(--warm);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--charcoal);background:var(--cream);transition:all .25s;outline:none;appearance:none;}
+  .form-control-custom:focus{border-color:var(--sage);background:#fff;box-shadow:0 0 0 3px rgba(61,107,94,.1);}
+  .form-control-custom::placeholder{color:#b0bdb9;}
+  .time-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+
+  .alert-error{background:#fff5f5;border:1.5px solid #fca5a5;border-radius:10px;padding:1rem 1.2rem;margin-bottom:1.5rem;display:flex;align-items:flex-start;gap:.75rem;}
+  .alert-icon{color:#ef4444;font-size:1.1rem;flex-shrink:0;margin-top:.1rem;}
+  .alert-text{color:#991b1b;font-size:.88rem;line-height:1.6;}
+  .alert-title{font-weight:700;margin-bottom:.2rem;font-size:.9rem;}
+
+  .harga-estimasi{background:linear-gradient(135deg,rgba(61,107,94,.06),rgba(201,169,110,.06));border:1.5px solid rgba(61,107,94,.15);border-radius:12px;padding:1.2rem 1.5rem;margin-top:1.2rem;display:none;}
+  .harga-estimasi.show{display:block;}
+  .he-row{display:flex;justify-content:space-between;align-items:center;font-size:.83rem;color:var(--muted);padding:.3rem 0;border-bottom:1px solid rgba(61,107,94,.08);}
+  .he-row:last-child{border-bottom:none;}
+  .he-total{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:900;color:var(--sage);}
+  .he-label-total{font-weight:700;color:var(--charcoal);font-size:.88rem;}
+
+  .btn-submit{width:100%;background:linear-gradient(135deg,var(--charcoal),var(--sage-dk));color:#fff;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:1rem;border:none;border-radius:10px;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:.5rem;margin-top:1.5rem;}
+  .btn-submit:hover{background:linear-gradient(135deg,var(--sage-dk),var(--sage));transform:translateY(-2px);box-shadow:0 8px 30px rgba(61,107,94,.3);}
+  .btn-back{display:inline-flex;align-items:center;gap:.4rem;color:var(--muted);font-size:.82rem;text-decoration:none;margin-top:1rem;transition:color .2s;}
+  .btn-back:hover{color:var(--sage);}
+  .note-box{background:rgba(61,107,94,.07);border:1px solid rgba(61,107,94,.2);border-radius:10px;padding:1rem 1.2rem;margin-top:1.5rem;display:flex;gap:.7rem;align-items:flex-start;}
+  .note-box i{color:var(--sage);font-size:1rem;flex-shrink:0;margin-top:.1rem;}
+  .note-box p{color:var(--muted);font-size:.78rem;line-height:1.6;margin:0;}
+  .ops-info{background:rgba(201,169,110,.08);border:1px solid rgba(201,169,110,.2);border-radius:10px;padding:.9rem 1.2rem;margin-bottom:1.2rem;display:flex;gap:.7rem;align-items:flex-start;}
+  .ops-info i{color:var(--gold);font-size:.95rem;flex-shrink:0;margin-top:.1rem;}
+  .ops-info p{color:var(--charcoal);font-size:.8rem;line-height:1.6;margin:0;}
+  .ops-info strong{color:var(--sage-dk);}
+  .page-body{padding:4rem 0 5rem;}
+</style>
+
+<div class="book-header">
+  <div class="container" style="position:relative;z-index:1;">
+    <a href="/rooms/" style="display:inline-flex;align-items:center;gap:.4rem;color:rgba(247,243,238,.5);font-size:.75rem;text-decoration:none;margin-bottom:1.2rem;">
+      <i class="fas fa-arrow-left"></i> Kembali ke Katalog
+    </a><br>
+    <span class="eyebrow">✦ Form Pemesanan</span>
+    <h1>Pesan Ruangan Sekarang</h1>
+    <p>Isi data diri dan pilih waktu. Sistem kami otomatis mengecek ketersediaan.</p>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container">
+    <div class="row g-4 align-items-start">
+
+      <!-- LEFT: Room Info -->
+      <div class="col-lg-4">
+        <div class="room-info-card">
+          {% if room.image %}
+            <img src="{{ room.image.url }}" alt="{{ room.name }}" class="room-img-preview"/>
+          {% else %}
+            <div class="room-img-placeholder"><i class="fas fa-building"></i></div>
+          {% endif %}
+          <p class="room-tag">Detail Ruangan</p>
+          <h3>{{ room.name }}</h3>
+          <div class="room-detail-item">
+            <div class="icon-wrap"><i class="fas fa-users"></i></div>
+            <div><div class="detail-label">Kapasitas</div><div class="detail-value">{{ room.capacity }} Orang</div></div>
+          </div>
+          <div class="room-detail-item">
+            <div class="icon-wrap"><i class="fas fa-tag"></i></div>
+            <div><div class="detail-label">Harga per Jam</div><div class="detail-value" style="color:var(--gold);">Rp {{ room.price_per_hour }}</div></div>
+          </div>
+          <div class="room-detail-item">
+            <div class="icon-wrap"><i class="fas fa-clock"></i></div>
+            <div><div class="detail-label">Jam Operasional</div><div class="detail-value">{{ room.open_time|time:"H:i" }} – {{ room.close_time|time:"H:i" }} WIB</div></div>
+          </div>
+          <div class="room-detail-item">
+            <div class="icon-wrap"><i class="fas fa-calendar-days"></i></div>
+            <div><div class="detail-label">Hari Tersedia</div><div class="detail-value" style="font-size:.8rem;">{{ room.available_days }}</div></div>
+          </div>
+          <!-- Estimasi harga real-time -->
+          <div class="price-estimate-box" id="estimasiBox">
+            <div class="pe-label">✦ Estimasi Harga</div>
+            <div class="pe-value" id="estimasiNominal">Rp 0</div>
+            <div class="pe-detail" id="estimasiDetail"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Form -->
+      <div class="col-lg-8">
+        <div class="form-card">
+          <h4>Formulir Pemesanan</h4>
+          <p class="form-sub">Lengkapi semua data di bawah ini untuk melanjutkan pemesanan.</p>
+
+          {% if error %}
+          <div class="alert-error">
+            <i class="fas fa-circle-exclamation alert-icon"></i>
+            <div class="alert-text">
+              <div class="alert-title">Pemesanan Gagal</div>
+              {{ error }}
+            </div>
+          </div>
+          {% endif %}
+
+          <div class="ops-info">
+            <i class="fas fa-circle-info"></i>
+            <p>Ruangan tersedia hari <strong>{{ room.available_days }}</strong>, pukul <strong>{{ room.open_time|time:"H:i" }} – {{ room.close_time|time:"H:i" }} WIB</strong>.</p>
+          </div>
+
+          <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-section-label"><i class="fas fa-user" style="font-size:.75rem;"></i> Data Diri Pemesan</div>
+
+            <div class="form-group">
+              <label class="form-label">Nama Lengkap <span>*</span></label>
+              <input type="text" name="user_name" class="form-control-custom" placeholder="Contoh: Firah Maulida" value="{{ request.POST.user_name }}" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nomor WhatsApp <span>*</span></label>
+              <input type="tel" name="user_phone" class="form-control-custom" placeholder="Contoh: 08123456789" value="{{ request.POST.user_phone }}" required/>
+            </div>
+
+            <div class="form-section-label" style="margin-top:2rem;"><i class="fas fa-calendar" style="font-size:.75rem;"></i> Jadwal Booking</div>
+
+            <div class="form-group">
+              <label class="form-label">Tanggal Booking <span>*</span></label>
+              <input type="date" name="date" id="inputDate" class="form-control-custom" value="{{ request.POST.date }}" min="{% now 'Y-m-d' %}" required/>
+            </div>
+            <div class="time-row">
+              <div class="form-group">
+                <label class="form-label">Jam Mulai <span>*</span></label>
+                <input type="time" name="start_time" id="inputStart" class="form-control-custom" value="{{ request.POST.start_time }}" min="{{ room.open_time|time:'H:i' }}" max="{{ room.close_time|time:'H:i' }}" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Jam Selesai <span>*</span></label>
+                <input type="time" name="end_time" id="inputEnd" class="form-control-custom" value="{{ request.POST.end_time }}" min="{{ room.open_time|time:'H:i' }}" max="{{ room.close_time|time:'H:i' }}" required/>
+              </div>
+            </div>
+
+            <!-- Kalkulasi Harga Real-time -->
+            <div class="harga-estimasi" id="hargaBox">
+              <div class="he-row"><span>Durasi</span><span id="calDurasi">—</span></div>
+              <div class="he-row"><span>Harga per Jam</span><span>Rp {{ room.price_per_hour }}</span></div>
+              <div class="he-row" style="margin-top:.4rem;padding-top:.6rem;border-top:2px solid rgba(61,107,94,.15);border-bottom:none;">
+                <span class="he-label-total">Total Estimasi</span>
+                <span class="he-total" id="calTotal">Rp 0</span>
+              </div>
+            </div>
+
+            <div class="note-box">
+              <i class="fas fa-shield-halved"></i>
+              <p>Sistem kami akan otomatis mengecek ketersediaan ruangan. Jika waktu yang kamu pilih sudah dipesan, kamu akan mendapat peringatan.</p>
+            </div>
+
+            <button type="submit" class="btn-submit">
+              <i class="fas fa-check-circle"></i> Konfirmasi Pemesanan
+            </button>
+          </form>
+          <div class="text-center">
+            <a href="/rooms/" class="btn-back"><i class="fas fa-arrow-left"></i> Batal, pilih ruangan lain</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const pricePerHour = {{ room.price_per_hour }};
+function formatRp(num){ return 'Rp ' + num.toLocaleString('id-ID'); }
+function hitungHarga(){
+  const start = document.getElementById('inputStart').value;
+  const end   = document.getElementById('inputEnd').value;
+  if(!start || !end) return;
+  const [sh,sm] = start.split(':').map(Number);
+  const [eh,em] = end.split(':').map(Number);
+  const menit = (eh*60+em)-(sh*60+sm);
+  if(menit<=0){
+    document.getElementById('hargaBox').classList.remove('show');
+    document.getElementById('estimasiBox').style.display='none';
+    return;
+  }
+  const jam   = menit/60;
+  const total = jam*pricePerHour;
+  const dur   = jam%1===0 ? jam+' jam' : jam.toFixed(1)+' jam';
+  document.getElementById('calDurasi').textContent  = dur;
+  document.getElementById('calTotal').textContent   = formatRp(total);
+  document.getElementById('hargaBox').classList.add('show');
+  document.getElementById('estimasiNominal').textContent = formatRp(total);
+  document.getElementById('estimasiDetail').textContent  = dur+' × Rp {{ room.price_per_hour }}';
+  document.getElementById('estimasiBox').style.display   = 'block';
+}
+document.getElementById('inputStart').addEventListener('change', hitungHarga);
+document.getElementById('inputEnd').addEventListener('change', hitungHarga);
+hitungHarga();
+</script>
+{% endblock %}

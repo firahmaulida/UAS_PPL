@@ -1,0 +1,148 @@
+{% extends 'booking/base.html' %}
+{% block content %}
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+  :root {
+    --sage:#3d6b5e; --sage-lt:#5a8f7f; --gold:#c9a96e;
+    --charcoal:#1e2a26; --cream:#f7f3ee; --warm:#e8e0d5; --muted:#6b7c76;
+  }
+  body { font-family:'DM Sans',sans-serif; background:var(--cream); }
+
+  .success-page {
+    min-height: 75vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 4rem 1rem;
+  }
+  .success-card {
+    background: #fff;
+    border-radius: 24px;
+    padding: 3.5rem 3rem;
+    text-align: center;
+    max-width: 540px; width: 100%;
+    border: 1px solid var(--warm);
+    box-shadow: 0 20px 80px rgba(30,42,38,.09);
+  }
+  .success-icon-ring {
+    width: 100px; height: 100px;
+    background: linear-gradient(135deg, var(--sage), var(--sage-lt));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 2rem;
+    position: relative;
+  }
+  .success-icon-ring::before {
+    content:'';
+    position: absolute; inset: -8px;
+    border: 2px solid rgba(61,107,94,.2);
+    border-radius: 50%;
+  }
+  .success-icon-ring i { font-size: 2.5rem; color: #fff; }
+  .success-card .tag {
+    font-size: .68rem; font-weight: 600; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--sage);
+    border: 1px solid rgba(61,107,94,.25);
+    padding: .3rem .9rem; border-radius: 50px;
+    display: inline-block; margin-bottom: 1.2rem;
+  }
+  .success-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 900;
+    color: var(--charcoal); margin-bottom: .75rem;
+  }
+  .success-card p {
+    color: var(--muted); font-size: .9rem; line-height: 1.8;
+    margin-bottom: 2rem;
+  }
+  .info-strip {
+    background: var(--cream);
+    border-radius: 12px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 2rem;
+    text-align: left;
+    border: 1px solid var(--warm);
+  }
+  .info-strip-item {
+    display: flex; align-items: center; gap: .75rem;
+    padding: .5rem 0;
+    font-size: .85rem; color: var(--charcoal);
+  }
+  .info-strip-item i { color: var(--sage); width: 16px; text-align: center; }
+  .info-strip-item:not(:last-child) { border-bottom: 1px solid var(--warm); }
+
+  .status-badge {
+    display: inline-flex; align-items: center; gap: .4rem;
+    background: rgba(61,107,94,.1);
+    color: var(--sage);
+    font-size: .75rem; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase;
+    padding: .45rem 1.2rem; border-radius: 50px;
+    border: 1px solid rgba(61,107,94,.2);
+    margin-bottom: 2rem;
+  }
+  .status-badge .dot {
+    width: 7px; height: 7px;
+    background: var(--sage); border-radius: 50%;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100%{ opacity:1; transform:scale(1); }
+    50%{ opacity:.5; transform:scale(.7); }
+  }
+
+  .btn-home {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: linear-gradient(135deg, var(--charcoal), var(--sage));
+    color: #fff; font-weight: 700; font-size: .85rem;
+    letter-spacing: 1px; text-transform: uppercase;
+    padding: .9rem 2rem; border-radius: 50px;
+    text-decoration: none; transition: all .3s;
+    margin-right: .75rem;
+  }
+  .btn-home:hover { transform:translateY(-2px); box-shadow:0 8px 25px rgba(30,42,38,.2); color:#fff; }
+  .btn-catalog {
+    display: inline-flex; align-items: center; gap: .5rem;
+    border: 2px solid var(--sage); color: var(--sage);
+    font-weight: 600; font-size: .85rem; letter-spacing: 1px;
+    text-transform: uppercase; padding: .88rem 2rem;
+    border-radius: 50px; text-decoration: none; transition: all .3s;
+  }
+  .btn-catalog:hover { background:var(--sage); color:#fff; }
+</style>
+
+<div class="success-page">
+  <div class="success-card">
+    <div class="success-icon-ring">
+      <i class="fas fa-check"></i>
+    </div>
+    <span class="tag">✦ Pemesanan Berhasil</span>
+    <h2>Terima Kasih!</h2>
+    <p>
+      Pemesanan ruangan kamu sudah berhasil dikirim dan sedang menunggu konfirmasi dari Admin FlexSpace.
+    </p>
+    <div class="status-badge">
+      <span class="dot"></span>
+      Status: PENDING — Menunggu Konfirmasi
+    </div>
+    <div class="info-strip">
+      <div class="info-strip-item">
+        <i class="fas fa-clock"></i>
+        <span>Admin akan mengonfirmasi pesananmu secepatnya</span>
+      </div>
+      <div class="info-strip-item">
+        <i class="fas fa-whatsapp"></i>
+        <span>Konfirmasi akan dihubungi melalui nomor WhatsApp yang kamu daftarkan</span>
+      </div>
+      <div class="info-strip-item">
+        <i class="fas fa-shield-halved"></i>
+        <span>Ruangan telah di-<em>lock</em> sementara dari pemesanan lain</span>
+      </div>
+    </div>
+    <div>
+      <a href="/" class="btn-home"><i class="fas fa-home"></i> Kembali ke Home</a>
+      <a href="/rooms/" class="btn-catalog"><i class="fas fa-door-open"></i> Lihat Ruangan Lain</a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

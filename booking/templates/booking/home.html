@@ -1,0 +1,881 @@
+{% load static %}
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FlexSpace — Ruang Meeting & Coworking</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --sage: #3d6b5e;
+        --sage-lt: #5a8f7f;
+        --sage-dk: #2a4a40;
+        --cream: #f7f3ee;
+        --warm: #e8e0d5;
+        --gold: #c9a96e;
+        --charcoal: #1e2a26;
+        --muted: #6b7c76;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--cream);
+        color: var(--charcoal);
+        overflow-x: hidden;
+      }
+
+      /* ── NAVBAR ─────────────────────────────── */
+      .navbar {
+        background: var(--charcoal) !important;
+        padding: 1rem 0;
+        border-bottom: 2px solid var(--sage);
+      }
+      .navbar-brand {
+        font-family: "Playfair Display", serif;
+        font-size: 1.6rem;
+        letter-spacing: 3px;
+        color: var(--cream) !important;
+      }
+      .navbar-brand span {
+        color: var(--gold);
+      }
+      .nav-link {
+        color: rgba(247, 243, 238, 0.75) !important;
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        transition: color 0.25s;
+      }
+      .nav-link:hover,
+      .nav-link.active {
+        color: var(--gold) !important;
+      }
+      .btn-nav-admin {
+        background: var(--gold);
+        color: var(--charcoal) !important;
+        font-weight: 600;
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        border-radius: 50px;
+        padding: 0.45rem 1.4rem;
+        transition:
+          background 0.25s,
+          transform 0.2s;
+      }
+      .btn-nav-admin:hover {
+        background: #b8924f;
+        transform: translateY(-1px);
+      }
+
+      /* ── HERO ────────────────────────────────── */
+      .hero {
+        position: relative;
+        min-height: 92vh;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+      }
+      .hero-bg {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          135deg,
+          var(--charcoal) 0%,
+          var(--sage-dk) 60%,
+          var(--sage) 100%
+        );
+      }
+      .hero-pattern {
+        position: absolute;
+        inset: 0;
+        background-image:
+          radial-gradient(
+            circle at 20% 50%,
+            rgba(201, 169, 110, 0.12) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 80% 20%,
+            rgba(90, 143, 127, 0.15) 0%,
+            transparent 40%
+          );
+      }
+      .hero-lines {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      .hero-lines::before {
+        content: "";
+        position: absolute;
+        top: -200px;
+        right: -200px;
+        width: 700px;
+        height: 700px;
+        border: 1px solid rgba(201, 169, 110, 0.15);
+        border-radius: 50%;
+      }
+      .hero-lines::after {
+        content: "";
+        position: absolute;
+        top: -100px;
+        right: -100px;
+        width: 500px;
+        height: 500px;
+        border: 1px solid rgba(201, 169, 110, 0.1);
+        border-radius: 50%;
+      }
+      .hero-content {
+        position: relative;
+        z-index: 2;
+      }
+      .hero-eyebrow {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        color: var(--gold);
+        border: 1px solid rgba(201, 169, 110, 0.4);
+        padding: 0.35rem 1rem;
+        border-radius: 50px;
+        margin-bottom: 1.5rem;
+      }
+      .hero h1 {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(2.8rem, 6vw, 5rem);
+        font-weight: 900;
+        line-height: 1.1;
+        color: var(--cream);
+        margin-bottom: 1.5rem;
+      }
+      .hero h1 em {
+        color: var(--gold);
+        font-style: italic;
+      }
+      .hero-sub {
+        font-size: 1.1rem;
+        color: rgba(247, 243, 238, 0.7);
+        max-width: 520px;
+        line-height: 1.8;
+        margin-bottom: 2.5rem;
+      }
+      .btn-hero {
+        background: var(--gold);
+        color: var(--charcoal);
+        font-weight: 700;
+        font-size: 0.95rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        padding: 1rem 2.5rem;
+        border-radius: 50px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        transition: all 0.3s;
+        box-shadow: 0 8px 30px rgba(201, 169, 110, 0.35);
+      }
+      .btn-hero:hover {
+        background: #b8924f;
+        color: var(--charcoal);
+        transform: translateY(-3px);
+        box-shadow: 0 12px 40px rgba(201, 169, 110, 0.45);
+      }
+      .hero-stats {
+        display: flex;
+        gap: 2.5rem;
+        margin-top: 3.5rem;
+      }
+      .hero-stat-item {
+        border-left: 2px solid rgba(201, 169, 110, 0.4);
+        padding-left: 1rem;
+      }
+      .hero-stat-num {
+        font-family: "Playfair Display", serif;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--cream);
+      }
+      .hero-stat-label {
+        font-size: 0.75rem;
+        color: rgba(247, 243, 238, 0.55);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .hero-image-col {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .hero-img-frame {
+        position: relative;
+        width: 420px;
+        height: 520px;
+      }
+      .hero-img-frame::before {
+        content: "";
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        right: -20px;
+        bottom: -20px;
+        border: 2px solid rgba(201, 169, 110, 0.35);
+        border-radius: 16px;
+        z-index: 0;
+      }
+      .hero-img-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 16px;
+        position: relative;
+        z-index: 1;
+        filter: grayscale(20%) contrast(1.05);
+      }
+      .hero-img-badge {
+        position: absolute;
+        bottom: 30px;
+        left: -30px;
+        background: var(--charcoal);
+        border: 1px solid var(--gold);
+        border-radius: 12px;
+        padding: 1rem 1.4rem;
+        z-index: 2;
+        min-width: 200px;
+      }
+      .hero-img-badge .badge-name {
+        font-family: "Playfair Display", serif;
+        font-size: 1rem;
+        color: var(--cream);
+        font-weight: 700;
+      }
+      .hero-img-badge .badge-info {
+        font-size: 0.72rem;
+        color: var(--gold);
+        margin-top: 0.2rem;
+        line-height: 1.6;
+      }
+
+      /* ── SECTION TITLES ──────────────────────── */
+      .section-eyebrow {
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        color: var(--sage);
+        margin-bottom: 0.75rem;
+      }
+      .section-title {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(2rem, 4vw, 2.8rem);
+        font-weight: 700;
+        color: var(--charcoal);
+        margin-bottom: 1rem;
+      }
+      .section-divider {
+        width: 56px;
+        height: 3px;
+        background: var(--gold);
+        border-radius: 2px;
+        margin: 0 auto 1rem;
+      }
+
+      /* ── FITUR SECTION ───────────────────────── */
+      .features-section {
+        padding: 7rem 0;
+        background: var(--cream);
+      }
+      .feature-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 2.5rem 2rem;
+        height: 100%;
+        border: 1px solid var(--warm);
+        transition: all 0.35s;
+        position: relative;
+        overflow: hidden;
+      }
+      .feature-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--sage), var(--gold));
+        opacity: 0;
+        transition: opacity 0.35s;
+      }
+      .feature-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 60px rgba(61, 107, 94, 0.12);
+        border-color: transparent;
+      }
+      .feature-card:hover::before {
+        opacity: 1;
+      }
+      .feature-icon-wrap {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, var(--sage), var(--sage-lt));
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+      }
+      .feature-icon-wrap i {
+        font-size: 1.5rem;
+        color: #fff;
+      }
+      .feature-card h4 {
+        font-family: "Playfair Display", serif;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--charcoal);
+        margin-bottom: 0.75rem;
+      }
+      .feature-card p {
+        color: var(--muted);
+        line-height: 1.7;
+        font-size: 0.92rem;
+      }
+
+      /* ── ROOM CATALOG PREVIEW ────────────────── */
+      .catalog-section {
+        padding: 7rem 0;
+        background: var(--charcoal);
+        position: relative;
+        overflow: hidden;
+      }
+      .catalog-section::before {
+        content: "";
+        position: absolute;
+        top: -300px;
+        right: -300px;
+        width: 800px;
+        height: 800px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(61, 107, 94, 0.2) 0%,
+          transparent 70%
+        );
+      }
+      .catalog-section .section-title {
+        color: var(--cream);
+      }
+      .catalog-section .section-eyebrow {
+        color: var(--gold);
+      }
+
+      .room-preview-card {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 2rem;
+        transition: all 0.3s;
+        backdrop-filter: blur(10px);
+      }
+      .room-preview-card:hover {
+        background: rgba(255, 255, 255, 0.09);
+        border-color: rgba(201, 169, 110, 0.4);
+        transform: translateY(-5px);
+      }
+      .room-preview-card .room-type {
+        font-size: 0.7rem;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 0.5rem;
+      }
+      .room-preview-card h5 {
+        font-family: "Playfair Display", serif;
+        color: var(--cream);
+        font-size: 1.2rem;
+        margin-bottom: 0.5rem;
+      }
+      .room-preview-card p {
+        color: rgba(247, 243, 238, 0.55);
+        font-size: 0.88rem;
+        line-height: 1.6;
+      }
+      .room-meta {
+        display: flex;
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .room-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+      .room-meta-item i {
+        color: var(--gold);
+        font-size: 0.85rem;
+      }
+      .room-meta-item span {
+        color: rgba(247, 243, 238, 0.6);
+        font-size: 0.82rem;
+      }
+
+      .btn-catalog {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        background: transparent;
+        border: 2px solid var(--gold);
+        color: var(--gold);
+        font-weight: 600;
+        font-size: 0.85rem;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        padding: 0.9rem 2.2rem;
+        border-radius: 50px;
+        text-decoration: none;
+        transition: all 0.3s;
+      }
+      .btn-catalog:hover {
+        background: var(--gold);
+        color: var(--charcoal);
+      }
+
+      /* ── DEVELOPER SECTION ───────────────────── */
+      .dev-section {
+        padding: 7rem 0;
+        background: var(--warm);
+      }
+      .dev-card {
+        background: #fff;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 20px 80px rgba(30, 42, 38, 0.1);
+        display: flex;
+        align-items: stretch;
+      }
+      .dev-photo-col {
+        width: 320px;
+        min-height: 400px;
+        flex-shrink: 0;
+        position: relative;
+        overflow: hidden;
+      }
+      .dev-photo-col img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+      }
+      .dev-photo-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to right,
+          transparent 60%,
+          rgba(255, 255, 255, 0.05)
+        );
+      }
+      .dev-info-col {
+        flex: 1;
+        padding: 3.5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .dev-info-col .dev-role {
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        color: var(--sage);
+        margin-bottom: 1rem;
+      }
+      .dev-info-col h2 {
+        font-family: "Playfair Display", serif;
+        font-size: 2.4rem;
+        font-weight: 900;
+        color: var(--charcoal);
+        line-height: 1.15;
+        margin-bottom: 1.5rem;
+      }
+      .dev-meta-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.2rem;
+        margin-bottom: 2rem;
+      }
+      .dev-meta-item {
+        background: var(--cream);
+        border-radius: 12px;
+        padding: 1rem 1.2rem;
+        border-left: 3px solid var(--sage);
+      }
+      .dev-meta-label {
+        font-size: 0.67rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 0.2rem;
+      }
+      .dev-meta-value {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--charcoal);
+      }
+
+      /* ── FOOTER ──────────────────────────────── */
+      .footer {
+        background: var(--charcoal);
+        color: rgba(247, 243, 238, 0.5);
+        padding: 2.5rem 0;
+        text-align: center;
+        border-top: 1px solid rgba(201, 169, 110, 0.2);
+      }
+      .footer .brand {
+        font-family: "Playfair Display", serif;
+        font-size: 1.2rem;
+        color: var(--cream);
+        letter-spacing: 3px;
+      }
+      .footer .brand span {
+        color: var(--gold);
+      }
+      .footer p {
+        font-size: 0.82rem;
+        margin-top: 0.5rem;
+      }
+
+      /* ── RESPONSIVE ──────────────────────────── */
+      @media (max-width: 991px) {
+        .hero-img-frame {
+          display: none;
+        }
+        .hero {
+          min-height: 75vh;
+        }
+        .dev-card {
+          flex-direction: column;
+        }
+        .dev-photo-col {
+          width: 100%;
+          height: 300px;
+        }
+        .dev-meta-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ── NAVBAR ────────────────────────────────── -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+      <div class="container">
+        <a class="navbar-brand" href="/">FLEX<span>SPACE</span></a>
+        <button
+          class="navbar-toggler border-0"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navMain"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMain">
+          <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+            <li class="nav-item">
+              <a class="nav-link active" href="/">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/rooms/">Katalog</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">Informasi</a>
+            </li>
+            <li class="nav-item ms-lg-2">
+              <a href="/admin/" class="btn-nav-admin nav-link">Admin Login</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ── HERO ─────────────────────────────────── -->
+    <header class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-pattern"></div>
+      <div class="hero-lines"></div>
+      <div class="container">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-6 hero-content">
+            <span class="hero-eyebrow">✦ Platform Coworking Space</span>
+            <h1>Temukan Ruang <em>Ideal</em> untuk Bekerja</h1>
+            <p class="hero-sub">
+              Pesan ruangan meeting dan coworking secara real-time. Sistem
+              cerdas kami mencegah jadwal bentrok otomatis.
+            </p>
+            <a href="/rooms/" class="btn-hero">
+              Lihat Daftar Ruangan <i class="fas fa-arrow-right"></i>
+            </a>
+            <div class="hero-stats">
+              <div class="hero-stat-item">
+                <div class="hero-stat-num">{{ rooms|length }}</div>
+                <div class="hero-stat-label">Ruang Tersedia</div>
+              </div>
+              <div class="hero-stat-item">
+                <div class="hero-stat-num">Real-time</div>
+                <div class="hero-stat-label">Booking</div>
+              </div>
+              <div class="hero-stat-item">
+                <div class="hero-stat-num">100%</div>
+                <div class="hero-stat-label">Anti Bentrok</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6 hero-image-col">
+            <div class="hero-img-frame">
+              <img
+                src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=900&q=80"
+                alt="FlexSpace Office"
+              />
+              <div class="hero-img-badge">
+                <div class="badge-name">FlexSpace</div>
+                <div class="badge-info">
+                  Booking Instan · Tersedia 24/7<br />
+                  Sistem Anti-Jadwal Bentrok
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ── FITUR SECTION ─────────────────────────── -->
+    <section class="features-section">
+      <div class="container">
+        <div class="text-center mb-5">
+          <p class="section-eyebrow">Mengapa FlexSpace?</p>
+          <h2 class="section-title">Fitur Unggulan Kami</h2>
+          <div class="section-divider mx-auto"></div>
+        </div>
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="feature-card">
+              <div class="feature-icon-wrap">
+                <i class="fas fa-bolt"></i>
+              </div>
+              <h4>Booking Instan</h4>
+              <p>
+                Proses pemesanan selesai dalam hitungan menit. Pilih ruangan,
+                tentukan waktu, dan konfirmasi — sesederhana itu.
+              </p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="feature-card">
+              <div class="feature-icon-wrap">
+                <i class="fas fa-calendar-check"></i>
+              </div>
+              <h4>Anti Jadwal Bentrok</h4>
+              <p>
+                Sistem otomatis menolak pemesanan jika slot waktu sudah diambil.
+                Tidak ada lagi konflik jadwal antar pengguna.
+              </p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="feature-card">
+              <div class="feature-icon-wrap">
+                <i class="fas fa-shield-halved"></i>
+              </div>
+              <h4>Privasi & Keamanan</h4>
+              <p>
+                Ruangan kedap suara dengan akses terproteksi. Dashboard admin
+                eksklusif untuk manajemen data yang aman.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CATALOG PREVIEW ───────────────────────── -->
+    <section class="catalog-section">
+      <div class="container" style="position: relative; z-index: 1">
+        <div class="row align-items-end mb-5">
+          <div class="col-lg-7">
+            <p class="section-eyebrow">Koleksi Ruangan</p>
+            <h2 class="section-title">Pilihan Ruang Tersedia</h2>
+          </div>
+          <div class="col-lg-5 text-lg-end mt-3 mt-lg-0">
+            <a href="/rooms/" class="btn-catalog">
+              Lihat Semua Ruangan <i class="fas fa-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+        <div class="row g-4">
+          {% for room in rooms|slice:":3" %}
+          <div class="col-md-4">
+            <div class="room-preview-card">
+              <p class="room-type">Ruangan #{{ forloop.counter }}</p>
+              <h5>{{ room.name }}</h5>
+              <p>{{ room.description|truncatechars:80 }}</p>
+              <div class="room-meta">
+                <div class="room-meta-item">
+                  <i class="fas fa-users"></i>
+                  <span>{{ room.capacity }} Orang</span>
+                </div>
+                <div class="room-meta-item">
+                  <i class="fas fa-tag"></i>
+                  <span>Rp {{ room.price_per_hour }}/jam</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <div class="col-md-4">
+            <div class="room-preview-card">
+              <p class="room-type">Meeting Room</p>
+              <h5>Executive Suite</h5>
+              <p>
+                Ruangan premium untuk meeting korporat dengan fasilitas lengkap
+                dan suasana profesional.
+              </p>
+              <div class="room-meta">
+                <div class="room-meta-item">
+                  <i class="fas fa-users"></i><span>10 Orang</span>
+                </div>
+                <div class="room-meta-item">
+                  <i class="fas fa-tag"></i><span>Rp 150.000/jam</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="room-preview-card">
+              <p class="room-type">Coworking Space</p>
+              <h5>Creative Hub</h5>
+              <p>
+                Ruang kolaborasi terbuka untuk tim kreatif dengan atmosfer yang
+                inspiratif dan nyaman.
+              </p>
+              <div class="room-meta">
+                <div class="room-meta-item">
+                  <i class="fas fa-users"></i><span>20 Orang</span>
+                </div>
+                <div class="room-meta-item">
+                  <i class="fas fa-tag"></i><span>Rp 75.000/jam</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="room-preview-card">
+              <p class="room-type">Private Room</p>
+              <h5>Focus Pod</h5>
+              <p>
+                Ruangan privat kecil ideal untuk sesi fokus, wawancara, atau
+                panggilan konferensi penting.
+              </p>
+              <div class="room-meta">
+                <div class="room-meta-item">
+                  <i class="fas fa-users"></i><span>4 Orang</span>
+                </div>
+                <div class="room-meta-item">
+                  <i class="fas fa-tag"></i><span>Rp 50.000/jam</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- ── DEVELOPER / ABOUT SECTION ─────────────── -->
+    <section class="dev-section">
+      <div class="container">
+        <div class="text-center mb-5">
+          <p class="section-eyebrow">Developer</p>
+          <h2 class="section-title">Tentang Pembuat</h2>
+          <div class="section-divider mx-auto"></div>
+        </div>
+        <div class="dev-card">
+          <div class="dev-photo-col">
+            <img src="{% static 'img/Firah.png' %}" alt="Firah Maulida" />
+            <div class="dev-photo-overlay"></div>
+          </div>
+          <div class="dev-info-col">
+            <p class="dev-role">✦ Developer & Project Owner</p>
+            <h2>Firah<br />Maulida</h2>
+            <div class="dev-meta-grid">
+              <div class="dev-meta-item">
+                <div class="dev-meta-label">NPM</div>
+                <div class="dev-meta-value">2308107010034</div>
+              </div>
+              <div class="dev-meta-item">
+                <div class="dev-meta-label">Universitas</div>
+                <div class="dev-meta-value">Universitas Syiah Kuala</div>
+              </div>
+              <div class="dev-meta-item">
+                <div class="dev-meta-label">Mata Kuliah</div>
+                <div class="dev-meta-value">Proyek Perangkat Lunak</div>
+              </div>
+              <div class="dev-meta-item">
+                <div class="dev-meta-label">Project</div>
+                <div class="dev-meta-value">FlexSpace Platform</div>
+              </div>
+            </div>
+            <p
+              style="color: var(--muted); font-size: 0.9rem; line-height: 1.75"
+            >
+              FlexSpace dibangun sebagai tugas akhir semester mata kuliah Proyek
+              Perangkat Lunak. Sistem ini mengelola pemesanan ruang meeting
+              secara real-time dengan fitur anti-bentrok jadwal berbasis Django
+              dan SQLite.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── FOOTER ─────────────────────────────────── -->
+    <footer class="footer">
+      <div class="container">
+        <div class="brand">FLEX<span>SPACE</span></div>
+        <p>
+          &copy; 2024 FlexSpace — Tugas UAS Proyek Perangkat Lunak · Universitas
+          Syiah Kuala
+        </p>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

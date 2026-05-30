@@ -1,0 +1,196 @@
+{% extends 'booking/base.html' %}
+{% block content %}
+<style>
+  :root{--sage:#3d6b5e;--sage-lt:#5a8f7f;--sage-dk:#2a4a40;--gold:#c9a96e;--charcoal:#1e2a26;--cream:#f7f3ee;--warm:#e8e0d5;--muted:#6b7c76;}
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);}
+  .cek-header{background:var(--charcoal);padding:4rem 0 3.5rem;position:relative;overflow:hidden;}
+  .cek-header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 50%,rgba(61,107,94,.3) 0%,transparent 60%);}
+  .eyebrow{font-size:.7rem;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:var(--gold);border:1px solid rgba(201,169,110,.35);padding:.3rem .9rem;border-radius:50px;display:inline-block;margin-bottom:1rem;}
+  .cek-header h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,2.6rem);font-weight:900;color:var(--cream);margin-bottom:.5rem;position:relative;}
+  .cek-header p{color:rgba(247,243,238,.6);font-size:.9rem;position:relative;}
+  .page-body{padding:4rem 0 5rem;}
+  .search-card{background:#fff;border-radius:20px;padding:2.5rem;border:1px solid var(--warm);max-width:600px;margin:0 auto 3rem;}
+  .search-card h4{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--charcoal);margin-bottom:.3rem;}
+  .search-card p{color:var(--muted);font-size:.85rem;margin-bottom:1.5rem;}
+  .search-row{display:flex;gap:.75rem;}
+  .search-input{flex:1;padding:.85rem 1rem;border:1.5px solid var(--warm);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--charcoal);background:var(--cream);transition:all .25s;outline:none;}
+  .search-input:focus{border-color:var(--sage);background:#fff;box-shadow:0 0 0 3px rgba(61,107,94,.1);}
+  .btn-search{background:linear-gradient(135deg,var(--charcoal),var(--sage-dk));color:#fff;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:.85rem 1.5rem;border:none;border-radius:10px;cursor:pointer;transition:all .3s;white-space:nowrap;}
+  .btn-search:hover{background:linear-gradient(135deg,var(--sage-dk),var(--sage));transform:translateY(-1px);}
+
+  .result-card{background:#fff;border-radius:16px;padding:1.5rem 2rem;border:1px solid var(--warm);margin-bottom:1rem;display:flex;align-items:center;gap:1.2rem;transition:all .25s;max-width:700px;margin-left:auto;margin-right:auto;}
+  .result-card.confirmed{border-left:4px solid #16a34a;cursor:pointer;}
+  .result-card.confirmed:hover{box-shadow:0 8px 30px rgba(30,42,38,.1);transform:translateY(-2px);}
+  .result-card.pending{border-left:4px solid #ca8a04;}
+  .result-card.cancelled{border-left:4px solid #dc2626;}
+  .result-icon{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+  .result-icon.confirmed{background:rgba(34,197,94,.12);color:#16a34a;}
+  .result-icon.pending{background:rgba(234,179,8,.12);color:#ca8a04;}
+  .result-icon.cancelled{background:rgba(239,68,68,.12);color:#dc2626;}
+  .result-info{flex:1;}
+  .result-room{font-weight:700;color:var(--charcoal);margin-bottom:.25rem;font-size:.95rem;}
+  .result-date{font-size:.8rem;color:var(--muted);margin-bottom:.25rem;}
+  .result-hint{font-size:.72rem;color:var(--sage);font-style:italic;}
+  .status-pill{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem 1rem;border-radius:50px;font-size:.7rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;flex-shrink:0;}
+  .status-pill.pending{background:rgba(234,179,8,.12);color:#b45309;border:1px solid rgba(234,179,8,.3);}
+  .status-pill.confirmed{background:rgba(34,197,94,.12);color:#15803d;border:1px solid rgba(34,197,94,.3);}
+  .status-pill.cancelled{background:rgba(239,68,68,.12);color:#b91c1c;border:1px solid rgba(239,68,68,.3);}
+  .dot{width:6px;height:6px;border-radius:50%;display:inline-block;}
+  .pending .dot{background:#ca8a04;} .confirmed .dot{background:#16a34a;} .cancelled .dot{background:#dc2626;}
+  .no-result{text-align:center;padding:3rem 2rem;background:#fff;border-radius:16px;border:1px solid var(--warm);max-width:600px;margin:0 auto;}
+  .no-result i{font-size:2.5rem;color:var(--warm);margin-bottom:1rem;display:block;}
+  .no-result p{color:var(--muted);font-size:.88rem;}
+
+  /* MODAL */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(30,42,38,.65);backdrop-filter:blur(6px);z-index:9999;align-items:center;justify-content:center;padding:1rem;}
+  .modal-overlay.open{display:flex;}
+  .modal-box{background:#fff;border-radius:24px;width:100%;max-width:480px;overflow:hidden;animation:popIn .3s ease;box-shadow:0 30px 80px rgba(30,42,38,.25);}
+  @keyframes popIn{from{transform:scale(.92) translateY(20px);opacity:0;}to{transform:scale(1) translateY(0);opacity:1;}}
+  .modal-header{background:linear-gradient(135deg,var(--charcoal),var(--sage-dk));padding:1.8rem 2rem;position:relative;}
+  .modal-tag{font-size:.62rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);border:1px solid rgba(201,169,110,.3);padding:.25rem .8rem;border-radius:50px;display:inline-block;margin-bottom:.75rem;}
+  .modal-header h3{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--cream);margin:0;}
+  .modal-close{position:absolute;top:1rem;right:1rem;width:32px;height:32px;background:rgba(255,255,255,.1);border:none;border-radius:50%;color:var(--cream);font-size:.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+  .modal-close:hover{background:rgba(255,255,255,.2);}
+  .modal-body{padding:2rem;}
+  .modal-row{display:flex;justify-content:space-between;align-items:flex-start;padding:.8rem 0;border-bottom:1px solid #f3f4f6;font-size:.88rem;}
+  .modal-row:last-child{border-bottom:none;}
+  .modal-row .ml{color:var(--muted);font-size:.78rem;}
+  .modal-row .mr{color:var(--charcoal);font-weight:600;text-align:right;}
+  .modal-total-box{background:linear-gradient(135deg,var(--sage-dk),var(--sage));border-radius:14px;padding:1.3rem 1.5rem;margin-top:1.5rem;display:flex;align-items:center;justify-content:space-between;}
+  .mt-label{font-size:.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(247,243,238,.6);margin-bottom:.25rem;}
+  .mt-value{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:var(--gold);}
+  .mt-icon{width:50px;height:50px;background:rgba(255,255,255,.1);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:var(--gold);}
+  .modal-confirmed-badge{display:flex;align-items:center;gap:.6rem;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.25);border-radius:10px;padding:.85rem 1.2rem;margin-top:1rem;}
+  .modal-confirmed-badge i{color:#16a34a;}
+  .modal-confirmed-badge span{font-size:.82rem;color:#15803d;font-weight:600;}
+  .modal-footer{padding:0 2rem 2rem;display:flex;gap:.75rem;}
+  .btn-modal-close{flex:1;padding:.85rem;border-radius:10px;background:var(--cream);border:1.5px solid var(--warm);color:var(--charcoal);font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer;transition:all .2s;}
+  .btn-modal-close:hover{border-color:var(--sage);color:var(--sage);}
+</style>
+
+<div class="cek-header">
+  <div class="container" style="position:relative;z-index:1;">
+    <span class="eyebrow">✦ Cek Status</span>
+    <h1>Status Pemesanan Saya</h1>
+    <p>Masukkan nomor WhatsApp yang kamu daftarkan untuk melihat status booking.</p>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="container">
+    <div class="search-card">
+      <h4>Cari Booking</h4>
+      <p>Masukkan nomor WA yang kamu gunakan saat memesan.</p>
+      <form method="GET">
+        <div class="search-row">
+          <input type="tel" name="phone" class="search-input" placeholder="Contoh: 08123456789" value="{{ query }}" required/>
+          <button type="submit" class="btn-search"><i class="fas fa-search"></i> Cari</button>
+        </div>
+      </form>
+    </div>
+
+    {% if searched %}
+      {% if bookings %}
+        <p style="color:var(--muted);font-size:.78rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:1rem;max-width:700px;margin-left:auto;margin-right:auto;">
+          Ditemukan {{ bookings|length }} booking untuk "{{ query }}"
+        </p>
+        {% for b in bookings %}
+        <div class="result-card {{ b.status|lower }}"
+          {% if b.status == 'CONFIRMED' %}
+            onclick="bukaPopup('{{ b.room.name|escapejs }}','{{ b.user_name|escapejs }}','{{ b.date }}','{{ b.start_time|time:"H:i" }}','{{ b.end_time|time:"H:i" }}','{{ b.total_price }}','{{ b.room.price_per_hour }}')"
+          {% endif %}>
+          <div class="result-icon {{ b.status|lower }}">
+            {% if b.status == 'CONFIRMED' %}<i class="fas fa-circle-check"></i>
+            {% elif b.status == 'PENDING' %}<i class="fas fa-hourglass-half"></i>
+            {% else %}<i class="fas fa-circle-xmark"></i>{% endif %}
+          </div>
+          <div class="result-info">
+            <div class="result-room">{{ b.room.name }}</div>
+            <div class="result-date">
+              <i class="fas fa-calendar" style="margin-right:.3rem;"></i>{{ b.date }}
+              &nbsp;·&nbsp;
+              <i class="fas fa-clock" style="margin-right:.3rem;"></i>{{ b.start_time|time:"H:i" }} – {{ b.end_time|time:"H:i" }}
+            </div>
+            {% if b.status == 'CONFIRMED' %}
+              <div class="result-hint"><i class="fas fa-hand-pointer" style="margin-right:.3rem;"></i>Klik untuk lihat detail harga</div>
+            {% elif b.status == 'PENDING' %}
+              <div class="result-hint" style="color:var(--gold);"><i class="fas fa-hourglass" style="margin-right:.3rem;"></i>Menunggu konfirmasi admin</div>
+            {% endif %}
+          </div>
+          <span class="status-pill {{ b.status|lower }}">
+            <span class="dot"></span> {{ b.status }}
+          </span>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="no-result">
+          <i class="fas fa-magnifying-glass"></i>
+          <p>Tidak ditemukan booking dengan nomor <strong>"{{ query }}"</strong>.<br>Pastikan nomor yang kamu masukkan sama dengan saat memesan.</p>
+        </div>
+      {% endif %}
+    {% endif %}
+
+    <div class="text-center mt-4">
+      <a href="/rooms/" style="color:var(--sage);font-size:.85rem;text-decoration:none;">
+        <i class="fas fa-arrow-left"></i> Kembali ke Katalog
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- POPUP MODAL DETAIL HARGA -->
+<div class="modal-overlay" id="modalOverlay" onclick="tutupPopup(event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-tag">✦ Booking Dikonfirmasi</div>
+      <h3 id="modalRoom">—</h3>
+      <button class="modal-close" onclick="tutupPopup(null,true)"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-row"><span class="ml">Nama Pemesan</span><span class="mr" id="mNama">—</span></div>
+      <div class="modal-row"><span class="ml">Tanggal</span><span class="mr" id="mTgl">—</span></div>
+      <div class="modal-row"><span class="ml">Jam</span><span class="mr" id="mJam">—</span></div>
+      <div class="modal-row"><span class="ml">Durasi</span><span class="mr" id="mDur">—</span></div>
+      <div class="modal-row"><span class="ml">Harga per Jam</span><span class="mr" id="mHargaJam">—</span></div>
+      <div class="modal-total-box">
+        <div><div class="mt-label">Total Pembayaran</div><div class="mt-value" id="mTotal">Rp 0</div></div>
+        <div class="mt-icon"><i class="fas fa-receipt"></i></div>
+      </div>
+      <div class="modal-confirmed-badge">
+        <i class="fas fa-circle-check"></i>
+        <span>Pemesanan sudah DIKONFIRMASI oleh admin. Silakan datang sesuai jadwal.</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-modal-close" onclick="tutupPopup(null,true)"><i class="fas fa-times"></i> Tutup</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function formatRp(n){ return 'Rp '+parseFloat(n).toLocaleString('id-ID'); }
+function hitungDur(s,e){
+  const [sh,sm]=s.split(':').map(Number), [eh,em]=e.split(':').map(Number);
+  const j=((eh*60+em)-(sh*60+sm))/60;
+  return j%1===0?j+' jam':j.toFixed(1)+' jam';
+}
+function bukaPopup(room,nama,tgl,start,end,total,hargaJam){
+  document.getElementById('modalRoom').textContent  = room;
+  document.getElementById('mNama').textContent      = nama;
+  document.getElementById('mTgl').textContent       = tgl;
+  document.getElementById('mJam').textContent       = start+' – '+end+' WIB';
+  document.getElementById('mDur').textContent       = hitungDur(start,end);
+  document.getElementById('mHargaJam').textContent  = formatRp(hargaJam);
+  document.getElementById('mTotal').textContent     = formatRp(total);
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function tutupPopup(e,force){
+  if(force||(e&&e.target===document.getElementById('modalOverlay'))){
+    document.getElementById('modalOverlay').classList.remove('open');
+    document.body.style.overflow='';
+  }
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') tutupPopup(null,true); });
+</script>
+{% endblock %}

@@ -1,0 +1,712 @@
+{% extends 'booking/base.html' %} {% block content %}
+
+<style>
+  :root {
+    --sage: #3d6b5e;
+    --sage-lt: #5a8f7f;
+    --sage-dk: #2a4a40;
+    --gold: #c9a96e;
+    --charcoal: #1e2a26;
+    --cream: #f7f3ee;
+    --warm: #e8e0d5;
+    --muted: #6b7c76;
+  }
+  body {
+    font-family: "DM Sans", sans-serif;
+    background: var(--cream);
+  }
+
+  /* HEADER */
+  .page-header {
+    background: var(--charcoal);
+    padding: 5rem 0 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .page-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse at 80% 50%,
+      rgba(61, 107, 94, 0.3) 0%,
+      transparent 60%
+    );
+  }
+  .page-header::after {
+    content: "";
+    position: absolute;
+    top: -150px;
+    right: -150px;
+    width: 500px;
+    height: 500px;
+    border: 1px solid rgba(201, 169, 110, 0.1);
+    border-radius: 50%;
+  }
+  .eyebrow {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(201, 169, 110, 0.35);
+    padding: 0.3rem 0.9rem;
+    border-radius: 50px;
+    display: inline-block;
+    margin-bottom: 1rem;
+  }
+  .page-header h1 {
+    font-family: "Playfair Display", serif;
+    font-size: clamp(2.2rem, 5vw, 3.2rem);
+    font-weight: 900;
+    color: var(--cream);
+    margin-bottom: 0.75rem;
+    position: relative;
+  }
+  .page-header p {
+    color: rgba(247, 243, 238, 0.6);
+    font-size: 1rem;
+    max-width: 540px;
+    line-height: 1.75;
+    position: relative;
+  }
+
+  /* SECTIONS */
+  .section {
+    padding: 5rem 0;
+  }
+  .section-alt {
+    background: #fff;
+  }
+  .section-tag {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 0.75rem;
+  }
+  .section-title {
+    font-family: "Playfair Display", serif;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 900;
+    color: var(--charcoal);
+    margin-bottom: 1rem;
+    line-height: 1.25;
+  }
+  .section-desc {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+
+  /* HOW IT WORKS */
+  .step-card {
+    text-align: center;
+    padding: 2rem 1.5rem;
+  }
+  .step-num {
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, var(--sage), var(--sage-lt));
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Playfair Display", serif;
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: #fff;
+    margin: 0 auto 1.2rem;
+  }
+  .step-card h5 {
+    font-family: "Playfair Display", serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--charcoal);
+    margin-bottom: 0.5rem;
+  }
+  .step-card p {
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.7;
+    margin: 0;
+  }
+  .step-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--warm);
+    font-size: 1.4rem;
+    padding-top: 2rem;
+  }
+
+  /* FACILITIES */
+  .facility-card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 2rem 1.5rem;
+    border: 1px solid var(--warm);
+    text-align: center;
+    transition: all 0.3s;
+    height: 100%;
+  }
+  .facility-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 50px rgba(30, 42, 38, 0.1);
+    border-color: transparent;
+  }
+  .facility-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(
+      135deg,
+      rgba(61, 107, 94, 0.1),
+      rgba(90, 143, 127, 0.15)
+    );
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    color: var(--sage);
+    margin: 0 auto 1.2rem;
+  }
+  .facility-card h5 {
+    font-family: "Playfair Display", serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--charcoal);
+    margin-bottom: 0.5rem;
+  }
+  .facility-card p {
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  /* TECH BANNER */
+  .tech-banner {
+    background: linear-gradient(135deg, var(--charcoal), var(--sage-dk));
+    border-radius: 24px;
+    padding: 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .tech-banner::before {
+    content: "";
+    position: absolute;
+    top: -80px;
+    right: -80px;
+    width: 300px;
+    height: 300px;
+    border: 1px solid rgba(201, 169, 110, 0.12);
+    border-radius: 50%;
+  }
+  .tech-banner::after {
+    content: "";
+    position: absolute;
+    bottom: -50px;
+    left: -50px;
+    width: 200px;
+    height: 200px;
+    border: 1px solid rgba(90, 143, 127, 0.15);
+    border-radius: 50%;
+  }
+  .tech-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(201, 169, 110, 0.15);
+    border: 1px solid rgba(201, 169, 110, 0.3);
+    color: var(--gold);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 0.35rem 0.9rem;
+    border-radius: 50px;
+    margin-bottom: 1.2rem;
+  }
+  .tech-banner h3 {
+    font-family: "Playfair Display", serif;
+    font-size: clamp(1.4rem, 3vw, 1.9rem);
+    font-weight: 900;
+    color: var(--cream);
+    margin-bottom: 0.75rem;
+    position: relative;
+  }
+  .tech-banner p {
+    color: rgba(247, 243, 238, 0.65);
+    font-size: 0.9rem;
+    line-height: 1.8;
+    position: relative;
+  }
+  .tech-feature-list {
+    margin-top: 1.5rem;
+    position: relative;
+  }
+  .tech-feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+  .icon-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: rgba(201, 169, 110, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+  .icon-check i {
+    color: var(--gold);
+    font-size: 0.65rem;
+  }
+  .tech-feature-item span {
+    color: rgba(247, 243, 238, 0.75);
+    font-size: 0.87rem;
+    line-height: 1.5;
+  }
+  .tech-visual {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 2rem;
+    position: relative;
+  }
+  .tvi {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    margin-bottom: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .tvi:last-child {
+    margin-bottom: 0;
+  }
+  .tvi-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+  .tvi-icon.safe {
+    background: rgba(34, 197, 94, 0.15);
+    color: #4ade80;
+  }
+  .tvi-icon.warn {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+  }
+  .tvi-icon.lock {
+    background: rgba(201, 169, 110, 0.15);
+    color: var(--gold);
+  }
+  .tvi-text {
+    font-size: 0.8rem;
+    color: rgba(247, 243, 238, 0.7);
+  }
+  .tvi-text strong {
+    color: var(--cream);
+    display: block;
+    font-size: 0.85rem;
+  }
+
+  /* POLICY */
+  .policy-card {
+    background: var(--cream);
+    border-radius: 16px;
+    padding: 1.8rem;
+    border: 1px solid var(--warm);
+    height: 100%;
+    transition: all 0.25s;
+  }
+  .policy-card:hover {
+    box-shadow: 0 8px 30px rgba(30, 42, 38, 0.08);
+  }
+  .policy-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(61, 107, 94, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    color: var(--sage);
+    margin-bottom: 1rem;
+  }
+  .policy-card h5 {
+    font-family: "Playfair Display", serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--charcoal);
+    margin-bottom: 0.5rem;
+  }
+  .policy-card p {
+    color: var(--muted);
+    font-size: 0.83rem;
+    line-height: 1.7;
+    margin: 0;
+  }
+
+  /* CTA */
+  .cta-section {
+    background: var(--sage-dk);
+    padding: 5rem 0;
+    text-align: center;
+  }
+  .cta-section h2 {
+    font-family: "Playfair Display", serif;
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    font-weight: 900;
+    color: var(--cream);
+    margin-bottom: 1rem;
+  }
+  .cta-section p {
+    color: rgba(247, 243, 238, 0.6);
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+  }
+  .btn-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--gold);
+    color: var(--charcoal);
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 0.9rem 2.2rem;
+    border-radius: 50px;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .btn-cta:hover {
+    background: #b8924f;
+    color: var(--charcoal);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(201, 169, 110, 0.3);
+  }
+</style>
+
+<!-- HEADER -->
+<div class="page-header">
+  <div class="container" style="position: relative; z-index: 1">
+    <span class="eyebrow">✦ Informasi</span>
+    <h1>Tentang FlexSpace</h1>
+    <p>
+      Solusi ruang meeting & coworking modern dengan sistem pemesanan digital
+      yang cerdas dan mudah digunakan.
+    </p>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-tag">Cara Booking</div>
+      <div class="section-title">Pesan Ruangan dalam 3 Langkah</div>
+      <p class="section-desc mx-auto" style="max-width: 500px">
+        Proses pemesanan yang simpel, cepat, dan aman. Tidak perlu login, cukup
+        isi data diri.
+      </p>
+    </div>
+    <div class="row g-0 align-items-start justify-content-center">
+      <div class="col-md-3">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h5>Pilih Ruangan</h5>
+          <p>
+            Jelajahi katalog ruangan dan pilih yang sesuai kapasitas dan
+            kebutuhanmu.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-1 step-arrow d-none d-md-flex">
+        <i class="fas fa-arrow-right"></i>
+      </div>
+      <div class="col-md-3">
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h5>Isi Formulir</h5>
+          <p>
+            Masukkan nama, nomor WhatsApp, tanggal, dan jam booking. Sistem cek
+            ketersediaan otomatis.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-1 step-arrow d-none d-md-flex">
+        <i class="fas fa-arrow-right"></i>
+      </div>
+      <div class="col-md-3">
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h5>Tunggu Konfirmasi</h5>
+          <p>
+            Pesananmu masuk ke admin dengan status Pending. Admin akan
+            konfirmasi via WhatsApp.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FACILITIES -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-tag">Fasilitas</div>
+      <div class="section-title">Fasilitas Unggulan Kami</div>
+      <p class="section-desc mx-auto" style="max-width: 480px">
+        Kamu bisa memilih ruangan yang sesuai kebutuhanmu.
+      </p>
+    </div>
+    <div class="row g-4">
+      <div class="col-sm-6 col-lg-3">
+        <div class="facility-card">
+          <div class="facility-icon"><i class="fas fa-wifi"></i></div>
+          <h5>WiFi Kencang</h5>
+          <p>
+            Internet fiber optik berkecepatan tinggi, stabil untuk video call
+            dan presentasi online.
+          </p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="facility-card">
+          <div class="facility-icon"><i class="fas fa-tv"></i></div>
+          <h5>Proyektor & Layar</h5>
+          <p>
+            Proyektor Full HD tersedia di setiap ruangan untuk presentasi yang
+            maksimal.
+          </p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="facility-card">
+          <div class="facility-icon"><i class="fas fa-mug-hot"></i></div>
+          <h5>Kopi & Snack</h5>
+          <p>
+            Tersedia kopi, teh, dan snack gratis untuk menjaga semangat selama
+            meeting.
+          </p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="facility-card">
+          <div class="facility-icon"><i class="fas fa-wind"></i></div>
+          <h5>AC & Ventilasi</h5>
+          <p>
+            Suhu ruangan yang nyaman dengan AC modern dan sirkulasi udara yang
+            baik.
+          </p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="facility-card">
+          <div class="facility-icon"><i class="fas fa-car"></i></div>
+          <h5>Area Parkir</h5>
+          <p>
+            Lahan parkir luas untuk kendaraan roda dua maupun roda empat secara
+            gratis.
+          </p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="facility-card">
+          <div class="facility-icon"><i class="fas fa-print"></i></div>
+          <h5>Printer & Alat Tulis</h5>
+          <p>
+            Fasilitas cetak dokumen dan alat tulis untuk kebutuhan administrasi
+            meeting.
+          </p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="facility-card">
+          <div class="facility-icon"><i class="fas fa-plug"></i></div>
+          <h5>Stop Kontak & USB</h5>
+          <p>
+            Setiap meja dilengkapi stop kontak dan port USB agar semua perangkat
+            terisi daya.
+          </p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="facility-card">
+          <div class="facility-icon"><i class="fas fa-shield-halved"></i></div>
+          <h5>Keamanan 24 Jam</h5>
+          <p>
+            Sistem keamanan dan CCTV aktif 24 jam untuk kenyamanan seluruh
+            pengguna.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TECH HIGHLIGHT -->
+<section class="section">
+  <div class="container">
+    <div class="tech-banner">
+      <div class="row g-5 align-items-center">
+        <div class="col-lg-6">
+          <div class="tech-badge">
+            <i class="fas fa-microchip"></i> Fitur Teknologi
+          </div>
+          <h3>Sistem Anti-Bentrokan Jadwal Otomatis</h3>
+          <p>
+            Keunggulan utama FlexSpace adalah validasi jadwal real-time yang
+            mencegah dua pengguna memesan ruangan di waktu yang sama.
+          </p>
+          <div class="tech-feature-list">
+            <div class="tech-feature-item">
+              <div class="icon-check"><i class="fas fa-check"></i></div>
+              <span
+                >Deteksi bentrok jadwal secara otomatis saat konfirmasi</span
+              >
+            </div>
+            <div class="tech-feature-item">
+              <div class="icon-check"><i class="fas fa-check"></i></div>
+              <span
+                >Validasi jam operasional — tidak bisa pesan di luar jam
+                buka</span
+              >
+            </div>
+            <div class="tech-feature-item">
+              <div class="icon-check"><i class="fas fa-check"></i></div>
+              <span
+                >Validasi hari — hanya hari yang tersedia yang bisa
+                dipilih</span
+              >
+            </div>
+            <div class="tech-feature-item">
+              <div class="icon-check"><i class="fas fa-check"></i></div>
+              <span
+                >Peringatan merah langsung muncul jika jadwal bermasalah</span
+              >
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="tech-visual">
+            <div class="tvi">
+              <div class="tvi-icon safe">
+                <i class="fas fa-circle-check"></i>
+              </div>
+              <div class="tvi-text">
+                <strong>Slot Aman — Langsung Disimpan</strong>Meeting Room Alpha
+                · 31 Mei · 10:00–12:00
+              </div>
+            </div>
+            <div class="tvi">
+              <div class="tvi-icon warn">
+                <i class="fas fa-circle-exclamation"></i>
+              </div>
+              <div class="tvi-text">
+                <strong>Jadwal Bentrok — Ditolak Sistem</strong>Meeting Room
+                Alpha · 31 Mei · 11:00–13:00
+              </div>
+            </div>
+            <div class="tvi">
+              <div class="tvi-icon lock"><i class="fas fa-lock"></i></div>
+              <div class="tvi-text">
+                <strong>Di Luar Jam Operasional — Ditolak</strong>Ruangan tutup,
+                tidak bisa dipesan
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- POLICY -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-tag">Kebijakan</div>
+      <div class="section-title">Kebijakan Layanan</div>
+      <p class="section-desc mx-auto" style="max-width: 480px">
+        Harap baca ketentuan layanan berikut sebelum melakukan pemesanan.
+      </p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="policy-card">
+          <div class="policy-icon"><i class="fas fa-clock"></i></div>
+          <h5>Jam Operasional</h5>
+          <p>
+            FlexSpace beroperasi Senin–Sabtu pukul
+            <strong>08.00–21.00 WIB</strong>. Pemesanan di luar jam tersebut
+            akan dikonfirmasi hari berikutnya.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="policy-card">
+          <div class="policy-icon"><i class="fas fa-calendar-xmark"></i></div>
+          <h5>Pembatalan Booking</h5>
+          <p>
+            Pembatalan dapat dilakukan minimal
+            <strong>2 jam sebelum</strong> jadwal booking dengan menghubungi
+            admin.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="policy-card">
+          <div class="policy-icon"><i class="fas fa-hourglass-half"></i></div>
+          <h5>Durasi Minimum</h5>
+          <p>
+            Pemesanan minimal <strong>1 jam</strong> per sesi. Perpanjangan bisa
+            dilakukan jika slot berikutnya masih kosong.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="policy-card">
+          <div class="policy-icon"><i class="fas fa-handshake"></i></div>
+          <h5>Konfirmasi Admin</h5>
+          <p>
+            Setiap pemesanan menunggu konfirmasi admin. Status
+            <strong>CONFIRMED</strong> berarti ruangan resmi milikmu.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <span class="eyebrow">✦ Siap Booking?</span>
+    <h2>Yuk, Pesan Ruangan Sekarang!</h2>
+    <p>Ruangan tersedia dengan sistem booking yang mudah dan cepat.</p>
+    <a href="{% url 'room_list' %}" class="btn-cta">
+      <i class="fas fa-door-open"></i> Lihat Katalog Ruangan
+    </a>
+  </div>
+</section>
+
+{% endblock %}

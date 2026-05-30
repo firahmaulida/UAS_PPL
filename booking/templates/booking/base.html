@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlexSpace</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sage: #3d6b5e; --sage-lt: #5a8f7f;
+      --gold: #c9a96e; --charcoal: #1e2a26;
+      --cream: #f7f3ee; --warm: #e8e0d5; --muted: #6b7c76;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--cream); }
+
+    .navbar { background: var(--charcoal) !important; padding: 1rem 0; border-bottom: 2px solid var(--sage); }
+    .navbar-brand { font-family: 'Playfair Display', serif; font-size: 1.5rem; letter-spacing: 3px; color: var(--cream) !important; }
+    .navbar-brand span { color: var(--gold); }
+    .nav-link { color: rgba(247,243,238,.75) !important; font-size: .85rem; letter-spacing: 1px; text-transform: uppercase; transition: color .25s; }
+    .nav-link:hover, .nav-link.active { color: var(--gold) !important; }
+    .btn-nav-admin { background: var(--gold); color: var(--charcoal) !important; font-weight: 700; font-size: .78rem; letter-spacing: 1px; text-transform: uppercase; border-radius: 50px; padding: .45rem 1.4rem; transition: all .25s; }
+    .btn-nav-admin:hover { background: #b8924f; }
+
+    footer { background: var(--charcoal); color: rgba(247,243,238,.5); padding: 2.5rem 0; text-align: center; border-top: 1px solid rgba(201,169,110,.2); font-size: .82rem; }
+    footer .brand { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--cream); letter-spacing: 3px; margin-bottom: .4rem; }
+    footer .brand span { color: var(--gold); }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'home' %}">FLEX<span>SPACE</span></a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+        <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'room_list' %}">Katalog</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'cek_booking' %}">Cek Booking</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'about' %}">Informasi</a></li>
+        <li class="nav-item ms-lg-2"><a href="{% url 'admin_dashboard' %}" class="nav-link btn-nav-admin">Admin</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+{% block content %}{% endblock %}
+
+<footer>
+  <div class="brand">FLEX<span>SPACE</span></div>
+  <p>&copy; 2024 FlexSpace — UAS Proyek Perangkat Lunak · Universitas Syiah Kuala</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
