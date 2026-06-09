@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
-from UAS_PPL.booking import views
+from booking import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -12,6 +12,10 @@ urlpatterns = [
     path('book/<int:room_id>/', views.book_room, name='book_room'),
     path('booking/success/', views.booking_success, name='booking_success'),
     path('cek-booking/', views.cek_booking, name='cek_booking'),
+
+    path('api/rooms/', views.room_api_list),
+    path('api/rooms/<int:pk>/', views.room_api_detail),
+
 
     # Admin Dashboard Custom
     path('dashboard/', views.admin_dashboard, name='admin_dashboard'),
